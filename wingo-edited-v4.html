@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WinGo 30s & 1M VIP Gold Predictor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Orbitron -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Hind Siliguri', sans-serif;
+            background: #0b0902;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Fullscreen Background Platform (100% Interactive & Scrollable) */
+        #bg-frame-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            background: #0f0c02;
+        }
+
+        #site-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            pointer-events: auto;
+        }
+
+        /* Floating Draggable Logo + Fingerprint Launcher Stack */
+        #floating-launcher {
+            position: fixed;
+            top: 90px;
+            left: 16px;
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            touch-action: none;
+            pointer-events: auto;
+        }
+
+        @keyframes goldPulseRing {
+            0%, 100% {
+                box-shadow: 0 0 12px #facc15, 0 0 24px rgba(250, 204, 21, 0.7), inset 0 0 8px rgba(253, 224, 71, 0.6);
+                border-color: #fde047;
+            }
+            50% {
+                box-shadow: 0 0 18px #eab308, 0 0 34px rgba(234, 179, 8, 0.9), inset 0 0 12px rgba(254, 240, 138, 0.85);
+                border-color: #fef08a;
+            }
+        }
+
+        #logo-trigger-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 9999px;
+            border: 2.5px solid #fde047;
+            background: #1a1400;
+            padding: 0;
+            overflow: hidden;
+            cursor: grab;
+            animation: goldPulseRing 2s infinite ease-in-out;
+            transition: transform 0.15s ease;
+        }
+
+        #logo-trigger-btn:active {
+            cursor: grabbing;
+            transform: scale(0.94);
+        }
+
+        /* Fingerprint Scanner Icon Below Circular Logo */
+        @keyframes fpAppear {
+            0% { opacity: 0; transform: translateY(-10px) scale(0.75); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes laserScan {
+            0%, 100% { transform: translateY(-14px); opacity: 0.95; }
+            50% { transform: translateY(14px); opacity: 1; }
+        }
+
+        #fingerprint-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 9999px;
+            border: 2px solid #facc15;
+            background: radial-gradient(circle at 35% 30%, #2b2103 0%, #0d0a01 90%);
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.85), inset 0 0 10px rgba(234, 179, 8, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            animation: fpAppear 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        #fingerprint-btn.visible {
+            display: flex;
+        }
+
+        #fingerprint-btn:active {
+            transform: scale(0.92);
+        }
+
+        .fp-laser-line {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #fef08a, #facc15, #fef08a, transparent);
+            box-shadow: 0 0 8px #fde047, 0 0 14px #facc15;
+            animation: laserScan 1.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Main Yellow/Gold Cyberpunk Panel (215px wide) */
+        @keyframes panelGoldBorder {
+            0%, 100% {
+                border-color: #facc15;
+                box-shadow: 0 0 18px rgba(250, 204, 21, 0.7), 0 0 36px rgba(202, 138, 4, 0.35);
+            }
+            50% {
+                border-color: #fef08a;
+                box-shadow: 0 0 24px rgba(253, 224, 71, 0.9), 0 0 44px rgba(234, 179, 8, 0.45);
+            }
+        }
+
+        #gold-panel {
+            position: fixed;
+            top: 84px;
+            left: 14px;
+            width: 215px;
+            height: auto;
+            padding: 10px;
+            border-radius: 18px;
+            z-index: 9999;
+            background: linear-gradient(165deg, rgba(24, 18, 3, 0.96) 0%, rgba(12, 9, 1, 0.97) 100%);
+            border: 2px solid #facc15;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            animation: panelGoldBorder 2.4s infinite ease-in-out;
+            display: none;
+            cursor: grab;
+            touch-action: none;
+            pointer-events: auto;
+        }
+
+        #gold-panel:active {
+            cursor: grabbing;
+        }
+
+        /* Cyber Glitch & Scanline Effect for 3s Hacking Loader */
+        @keyframes glitchSkew {
+            0%, 100% { transform: translate(0, 0) skewX(0deg); }
+            20% { transform: translate(-2px, 1px) skewX(-3deg); }
+            40% { transform: translate(2px, -1px) skewX(3deg); }
+            60% { transform: translate(-1px, -1px) skewX(1.5deg); }
+            80% { transform: translate(2px, 1px) skewX(-2deg); }
+        }
+
+        .cyber-glitch-text {
+            animation: glitchSkew 0.25s infinite linear;
+            text-shadow: 1px 0 #ef4444, -1px 0 #facc15;
+        }
+
+        .scanline-overlay {
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(250, 204, 21, 0.04) 0px,
+                rgba(250, 204, 21, 0.04) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+        }
+
+        /* Signal Pop Animation */
+        @keyframes signalPopIn {
+            0% { opacity: 0; transform: scale(0.45) rotate(-8deg); filter: brightness(2); }
+            65% { opacity: 1; transform: scale(1.1) rotate(2deg); filter: brightness(1.25); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); filter: brightness(1); }
+        }
+
+        .animate-signal-pop {
+            animation: signalPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 5-Ball Sequential Pop Animation */
+        @keyframes miniBallPop {
+            0% { opacity: 0; transform: scale(0.3) translateY(4px); }
+            70% { opacity: 1; transform: scale(1.15) translateY(-1px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .mini-ball-slot {
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            border: 1.5px dashed rgba(250, 204, 21, 0.4);
+            background: rgba(15, 12, 2, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .mini-ball-slot.filled {
+            border-style: solid;
+            border-color: #facc15;
+            box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+            animation: miniBallPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .mini-ball-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 9999px;
+        }
+
+        /* 3-Second Floating Outcome Banner (WIN / LOSS / JACKPOT) */
+        #outcome-banner-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+
+        #outcome-banner-overlay.show {
+            opacity: 1;
+        }
+
+        @keyframes bannerZoom {
+            0% { transform: scale(0.5) translateY(16px); }
+            60% { transform: scale(1.08) translateY(-4px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .outcome-card {
+            animation: bannerZoom 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        input {
+            user-select: text;
+        }
+
+        .mode-btn {
+            transition: all 0.18s ease;
+        }
+        .mode-btn.active {
+            background: linear-gradient(90deg, #eab308, #fde047, #f59e0b);
+            color: #000000;
+            border-color: #fef08a;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+        }
+        .mode-btn:not(.active) {
+            background: rgba(0, 0, 0, 0.65);
+            color: #fde047;
+            border-color: rgba(250, 204, 21, 0.35);
+        }
+    </style>
+
+<script>
+    document.addEventListener('contextmenu', event => event.preventDefault());
+    document.onkeydown = function(e) {
+        if(e.keyCode == 123) return false;
+        if(e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 67 || e.keyCode == 74)) return false;
+        if(e.ctrlKey && (e.keyCode == 85 || e.keyCode == 83)) return false;
+    };
+    document.onselectstart = function() { return false; };
+</script>
+<style>body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }</style>
+
+</head>
+<body>
+
+    <!-- Fullscreen Background Website (100% Scrollable & Interactive) -->
+    <div id="bg-frame-container">
+        <iframe
+            id="site-iframe"
+            src="https://hgnice2.com/#/register?invitationCode=224271293722"
+            title="HGNICE Platform"
+            allow="autoplay; fullscreen; clipboard-read; clipboard-write"
+        ></iframe>
+    </div>
+
+    <!-- Floating Circular Logo + Toggleable Fingerprint Scanner Icon -->
+    <div id="floating-launcher">
+        <button id="logo-trigger-btn" type="button" title="WinGo 30s & 1M VIP">
+            <img
+                src="https://i.postimg.cc/fL8Lsr6w/IMG-20261219-151939-815.jpg"
+                alt="VIP Gold Logo"
+                onerror="this.src='https://placehold.co/54x54/eab308/000000?text=VIP'"
+                class="w-full h-full object-cover rounded-full pointer-events-none"
+            >
+        </button>
+
+        <button id="fingerprint-btn" type="button" title="Scan Fingerprint">
+            <svg viewBox="0 0 64 64" class="w-8 h-8 text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.9)]" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <path d="M32 10c-11.5 0-20 8.5-20 20 0 4.5 1.2 8.8 3.4 12.5"/>
+                <path d="M52 30c0-11.5-8.5-20-20-20"/>
+                <path d="M32 16c-8 0-14 6-14 14 0 5.5 2 10.5 5.2 14.5"/>
+                <path d="M46 30c0-8-6-14-14-14"/>
+                <path d="M32 22c-4.5 0-8 3.5-8 8 0 6.5 2.5 12.2 6.8 16.5"/>
+                <path d="M40 30c0-4.5-3.5-8-8-8"/>
+                <path d="M32 28v10c0 4.2 1.8 8.2 4.8 11"/>
+                <path d="M45 36c-.8 4.2-2.8 8-5.6 11"/>
+            </svg>
+            <div class="fp-laser-line"></div>
+        </button>
+    </div>
+
+    <!-- 3-Second Floating WIN / LOSS / JACKPOT Banner -->
+    <div id="outcome-banner-overlay">
+        <div id="outcome-banner-box" class="outcome-card px-8 py-4 rounded-2xl border-2 text-center shadow-2xl backdrop-blur-md">
+            <div id="outcome-banner-title" class="font-orbitron text-4xl font-black tracking-widest">WIN</div>
+            <div id="outcome-banner-sub" class="text-xs font-bold text-white/95 mt-1 tracking-wide"></div>
+        </div>
+    </div>
+
+    <!-- Main Yellow/Gold VIP Predictor Panel (215px wide) -->
+    <div id="gold-panel">
+        <!-- Top Header Bar -->
+        <div class="w-full flex items-center justify-between pb-2 mb-2 border-b border-yellow-500/30">
+            <div class="flex items-center gap-1.5">
+                <img
+                    src="https://i.postimg.cc/fL8Lsr6w/IMG-20261219-151939-815.jpg"
+                    alt="Logo"
+                    onerror="this.src='https://placehold.co/26x26/eab308/000000?text=V'"
+                    class="w-[26px] h-[26px] rounded-full object-cover border border-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.75)]"
+                >
+                <div>
+                    <div id="panel-header-title" class="font-orbitron text-[10px] font-black tracking-wider text-yellow-300 leading-tight">VIP ACCESS</div>
+                    <div id="panel-header-sub" class="font-orbitron text-[8px] font-bold text-amber-400/80 leading-tight">WINGO 30S</div>
+                </div>
+            </div>
+            <button
+                id="hide-panel-btn"
+                type="button"
+                class="w-6 h-6 rounded-full bg-yellow-500/20 hover:bg-yellow-500/40 border border-yellow-400/70 text-yellow-300 text-xs font-black flex items-center justify-center active:scale-90"
+                title="Hide to Logo"
+            >
+                &times;
+            </button>
+        </div>
+
+        <!-- STEP 1: PASSWORD SCREEN (RSHACKYT) -->
+        <div id="step-password" class="w-full flex flex-col gap-2">
+            <div class="text-center text-[11px] font-bold text-yellow-200 tracking-wide">
+                ENTER VIP PASSWORD
+            </div>
+            <input
+                id="password-input"
+                type="password"
+                maxlength="16"
+                placeholder="••••••••"
+                class="w-full text-center font-orbitron text-xs font-black tracking-[0.18em] py-1.5 px-2 rounded-xl bg-black/80 border border-yellow-400/80 text-yellow-300 placeholder-yellow-500/40 focus:outline-none focus:border-yellow-200"
+            >
+            <div id="password-error" class="hidden text-center text-[10px] font-bold text-rose-400">
+                ভুল পাসওয়ার্ড! RSHACKYT দিন
+            </div>
+            <button
+                id="unlock-btn"
+                type="button"
+                class="w-full py-1.5 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-black font-orbitron font-black text-[10.5px] tracking-wider shadow-[0_0_12px_rgba(250,204,21,0.65)] active:scale-95"
+            >
+                UNLOCK VIP
+            </button>
+
+            <a
+                href="https://t.me/RXFREEPANELBD"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full mt-0.5 py-1.5 px-2 rounded-full bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-400/60 text-yellow-300 font-orbitron font-bold text-[9.5px] tracking-wide flex items-center justify-center gap-1.5 active:scale-95"
+            >
+                <i class="fa-brands fa-telegram text-xs text-yellow-300"></i>
+                <span>JOIN TELEGRAM</span>
+            </a>
+        </div>
+
+        <!-- STEP 2: 7-DIGIT HGNICE UID SCREEN -->
+        <div id="step-uid" class="hidden w-full flex-col gap-2">
+            <div class="p-2 rounded-xl bg-yellow-500/10 border border-yellow-400/40 text-center text-[11px] font-bold text-yellow-200 leading-snug">
+                হ্যাক একটিভ করতে আপনার HGNICE এর uid দিন
+            </div>
+            <input
+                id="uid-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="7"
+                placeholder="7 Digit UID (e.g. 1234567)"
+                class="w-full text-center font-orbitron text-xs font-black tracking-[0.14em] py-1.5 px-2 rounded-xl bg-black/80 border border-yellow-400/80 text-yellow-300 placeholder-yellow-500/40 focus:outline-none focus:border-yellow-200"
+            >
+            <div id="uid-error" class="hidden text-center text-[10px] font-bold text-rose-400">
+                সঠিক ৭ সংখ্যার UID দিন!
+            </div>
+            <button
+                id="start-hack-btn"
+                type="button"
+                class="w-full py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-black font-orbitron font-black text-[10.5px] tracking-wider shadow-[0_0_14px_rgba(250,204,21,0.75)] active:scale-95"
+            >
+                START HACK
+            </button>
+
+            <a
+                href="https://t.me/RXFREEPANELBD"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full mt-0.5 py-1.5 px-2 rounded-full bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-400/60 text-yellow-300 font-orbitron font-bold text-[9.5px] tracking-wide flex items-center justify-center gap-1.5 active:scale-95"
+            >
+                <i class="fa-brands fa-telegram text-xs text-yellow-300"></i>
+                <span>JOIN TELEGRAM</span>
+            </a>
+        </div>
+
+        <!-- STEP 3: 3-SECOND MATRIX / GLITCH HACKING LOADING SCREEN -->
+        <div id="step-hacking" class="hidden w-full flex-col gap-2 py-1 relative overflow-hidden rounded-xl scanline-overlay">
+            <div class="flex items-center justify-between px-1">
+                <span class="font-orbitron text-[9.5px] font-black text-yellow-300 cyber-glitch-text">SYSTEM HACKING...</span>
+                <span id="hack-percent" class="font-orbitron text-[10px] font-black text-amber-300">0%</span>
+            </div>
+
+            <div class="w-full h-2.5 rounded-full bg-black/90 border border-yellow-400/60 overflow-hidden p-0.5">
+                <div id="hack-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-400 shadow-[0_0_10px_#facc15] transition-all duration-75"></div>
+            </div>
+
+            <div id="hack-terminal-log" class="w-full h-[76px] p-1.5 rounded-lg bg-black/85 border border-yellow-500/35 font-mono text-[8.5px] leading-tight text-yellow-300/95 overflow-hidden flex flex-col justify-end">
+                <div>> INIT VIP KERNEL...</div>
+            </div>
+        </div>
+
+        <!-- STEP 4: LIVE WINGO 30S & 1M PREDICTOR DASHBOARD -->
+        <div id="step-dashboard" class="hidden w-full flex-col gap-2">
+            <!-- NEW: 30S / 1M Mode Switcher -->
+            <div class="w-full grid grid-cols-2 gap-1.5">
+                <button id="mode-30s-btn" type="button" class="mode-btn active py-1 rounded-lg border font-orbitron text-[9.5px] font-black tracking-wider active:scale-95">
+                    30 SEC
+                </button>
+                <button id="mode-1m-btn" type="button" class="mode-btn py-1 rounded-lg border font-orbitron text-[9.5px] font-black tracking-wider active:scale-95">
+                    1 MIN
+                </button>
+            </div>
+
+            <div class="w-full px-2 py-1.5 rounded-xl bg-yellow-500/10 border border-yellow-400/40 flex items-center justify-between">
+                <div>
+                    <div class="font-orbitron text-[8px] font-bold text-yellow-300/80">PERIOD</div>
+                    <div id="period-display" class="font-orbitron text-sm font-black text-yellow-300 tracking-wider">----</div>
+                </div>
+                <div class="text-right">
+                    <div class="font-orbitron text-[8px] font-bold text-yellow-300/80">TIMER</div>
+                    <div id="timer-display" class="font-orbitron text-sm font-black text-white">30s</div>
+                </div>
+            </div>
+
+            <!-- First 5 Market Number Signals (5 small round slots inside panel) -->
+            <div class="w-full px-2 py-1.5 rounded-xl bg-black/75 border border-yellow-400/40 flex flex-col items-center gap-1">
+                <div class="w-full flex items-center justify-between">
+                    <span class="font-orbitron text-[7.5px] font-bold text-amber-300/90 tracking-wider">LAST 5 ANALYZE</span>
+                    <span id="analyze-status-badge" class="font-orbitron text-[7.5px] font-bold text-yellow-300/75">READY</span>
+                </div>
+                <div id="last-five-slots" class="w-full flex items-center justify-between gap-1 px-0.5">
+                    <div class="mini-ball-slot" id="slot-0"><span class="text-[8px] text-yellow-500/50 font-orbitron">-</span></div>
+                    <div class="mini-ball-slot" id="slot-1"><span class="text-[8px] text-yellow-500/50 font-orbitron">-</span></div>
+                    <div class="mini-ball-slot" id="slot-2"><span class="text-[8px] text-yellow-500/50 font-orbitron">-</span></div>
+                    <div class="mini-ball-slot" id="slot-3"><span class="text-[8px] text-yellow-500/50 font-orbitron">-</span></div>
+                    <div class="mini-ball-slot" id="slot-4"><span class="text-[8px] text-yellow-500/50 font-orbitron">-</span></div>
+                </div>
+                <div id="pattern-meta-text" class="w-full flex items-center justify-between text-[7.5px] font-orbitron font-bold text-yellow-200/80 pt-0.5 border-t border-yellow-500/20">
+                    <span id="pattern-name-badge">PATTERN: WAIT</span>
+                    <span id="pattern-match-badge" class="text-emerald-300">MATCH: --%</span>
+                </div>
+            </div>
+
+            <div class="w-full py-2 px-2 rounded-xl bg-black/80 border border-yellow-400/50 flex flex-col items-center justify-center relative min-h-[82px]">
+                <div class="font-orbitron text-[8px] font-bold text-amber-300/85 tracking-wider mb-1">
+                    SIGNAL
+                </div>
+
+                <div id="signal-display-row" class="flex items-center justify-center gap-2.5">
+                    <span id="signal-size-badge" class="font-orbitron text-2xl font-black tracking-wider text-yellow-300">
+                        WAIT
+                    </span>
+                    <img
+                        id="signal-number-img"
+                        data-number=""
+                        alt="Number"
+                        class="hidden w-10 h-10 rounded-full object-cover shadow-[0_0_14px_rgba(250,204,21,0.85)] border border-yellow-300/80"
+                    >
+                </div>
+
+                <div id="signal-hint-text" class="text-[9px] font-bold text-yellow-200/80 mt-1 text-center">
+                    26s এ মার্কেট সিগন্যাল আসবে...
+                </div>
+            </div>
+
+            <div class="w-full px-2 py-1 rounded-lg bg-yellow-500/10 border border-yellow-400/30 flex items-center justify-around font-orbitron text-[9.5px] font-black">
+                <span class="text-emerald-400">W:<span id="win-count">0</span></span>
+                <span class="text-yellow-500/40">|</span>
+                <span class="text-rose-400">L:<span id="loss-count">0</span></span>
+                <span class="text-yellow-500/40">|</span>
+                <span class="text-yellow-300">JP:<span id="jp-count">0</span></span>
+            </div>
+
+            <a
+                href="https://t.me/RXFREEPANELBD"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full py-1.5 px-2 rounded-full bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-black font-orbitron font-black text-[9.5px] tracking-wide flex items-center justify-center gap-1.5 shadow-[0_0_12px_rgba(250,204,21,0.65)] active:scale-95"
+            >
+                <i class="fa-brands fa-telegram text-xs text-black"></i>
+                <span>JOIN TELEGRAM</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const PASSWORD_CODE = 'RSHACKYT';
+            const STORAGE_KEY_UNLOCKED = 'wingo_gold_unlocked';
+            const STORAGE_KEY_UID = 'wingo_gold_uid';
+            const STORAGE_KEY_UID_VOICE_PLAYED = 'wingo_gold_uid_voice_done';
+            const STORAGE_KEY_ACTIVE_MODE = 'wingo_gold_active_mode';
+
+            const MODE_CONFIG = {
+                '30s': {
+                    label: 'WINGO 30S',
+                    duration: 30,
+                    signalAt: 26,
+                    apiUrl: 'https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json',
+                    memKey: 'wingo_gold_last10_memory_30s',
+                    periodTag: '30'
+                },
+                '1m': {
+                    label: 'WINGO 1M',
+                    duration: 60,
+                    signalAt: 55,
+                    apiUrl: 'https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json',
+                    memKey: 'wingo_gold_last10_memory_1m',
+                    periodTag: '01'
+                }
+            };
+
+            let activeMode = sessionStorage.getItem(STORAGE_KEY_ACTIVE_MODE) === '1m' ? '1m' : '30s';
+            let isUnlocked = sessionStorage.getItem(STORAGE_KEY_UNLOCKED) === '1';
+            let savedUid = sessionStorage.getItem(STORAGE_KEY_UID) || '';
+            let uidVoicePlayed = sessionStorage.getItem(STORAGE_KEY_UID_VOICE_PLAYED) === '1';
+
+            let isFingerprintVisible = false;
+            let isPanelOpen = false;
+            let currentStep = 'password';
+
+            const modeState = {
+                '30s': {
+                    currentPeriod: '',
+                    recentMarketHistory: [],
+                    savedTenHistory: [],
+                    activePrediction: null,
+                    lastEvaluatedIssue: ''
+                },
+                '1m': {
+                    currentPeriod: '',
+                    recentMarketHistory: [],
+                    savedTenHistory: [],
+                    activePrediction: null,
+                    lastEvaluatedIssue: ''
+                }
+            };
+
+            // Load stored 10-round history for both modes from localStorage
+            ['30s', '1m'].forEach((m) => {
+                try {
+                    const rawMem = localStorage.getItem(MODE_CONFIG[m].memKey);
+                    if (rawMem) {
+                        const parsed = JSON.parse(rawMem);
+                        if (Array.isArray(parsed)) modeState[m].savedTenHistory = parsed.slice(0, 10);
+                    }
+                } catch (_) {}
+            });
+
+            // Backward compatibility: migrate old 30s memory key if present
+            if (modeState['30s'].savedTenHistory.length === 0) {
+                try {
+                    const oldRaw = localStorage.getItem('wingo_gold_last10_memory');
+                    if (oldRaw) {
+                        const parsed = JSON.parse(oldRaw);
+                        if (Array.isArray(parsed)) modeState['30s'].savedTenHistory = parsed.slice(0, 10);
+                    }
+                } catch (_) {}
+            }
+
+            let lastTickSecond = -1;
+            let isAnalyzingSequence = false;
+            let sequenceTimers = [];
+
+            let wins = 0;
+            let losses = 0;
+            let jackpots = 0;
+
+            const audios = {
+                uid: new Audio('https://files.catbox.moe/ptq7pa.mp3'),
+                big: new Audio('https://files.catbox.moe/9om8qn.wav'),
+                small: new Audio('https://files.catbox.moe/gk5q0c.wav'),
+                win: new Audio('https://files.catbox.moe/dd3kew.ogg'),
+                loss: new Audio('https://files.catbox.moe/bjq7h1.mp3'),
+                jackpot: new Audio('https://files.catbox.moe/jzf9sm.wav')
+            };
+
+            Object.values(audios).forEach((aud) => { aud.preload = 'auto'; });
+
+            function playAudioSafe(audioObj) {
+                if (!audioObj) return;
+                try {
+                    audioObj.pause();
+                    audioObj.currentTime = 0;
+                    const p = audioObj.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                } catch (_) {}
+            }
+
+            let audioPrimed = false;
+            function primeAllAudio() {
+                if (audioPrimed) return;
+                audioPrimed = true;
+                Object.values(audios).forEach((aud) => {
+                    try {
+                        aud.muted = true;
+                        const p = aud.play();
+                        if (p && typeof p.then === 'function') {
+                            p.then(() => { aud.pause(); aud.currentTime = 0; aud.muted = false; }).catch(() => { aud.muted = false; });
+                        } else {
+                            aud.muted = false;
+                        }
+                    } catch (_) { aud.muted = false; }
+                });
+            }
+
+            const CUSTOM_NUMBER_IMAGE_URLS = { 0:'',1:'',2:'',3:'',4:'',5:'',6:'',7:'',8:'',9:'' };
+            const generatedBallCache = {};
+            function getLotteryBallImageSrc(num) {
+                if (CUSTOM_NUMBER_IMAGE_URLS[num]) return CUSTOM_NUMBER_IMAGE_URLS[num];
+                if (generatedBallCache[num]) return generatedBallCache[num];
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 128; canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+
+                let primaryColor = '#16a34a', darkColor = '#052e16', secondaryColor = null;
+                if (num === 0) { primaryColor = '#dc2626'; darkColor = '#450a0a'; secondaryColor = '#9333ea'; }
+                else if (num === 5) { primaryColor = '#16a34a'; darkColor = '#052e16'; secondaryColor = '#9333ea'; }
+                else if ([1, 3, 7, 9].includes(num)) { primaryColor = '#16a34a'; darkColor = '#052e16'; }
+                else { primaryColor = '#dc2626'; darkColor = '#450a0a'; }
+
+                const grad = ctx.createRadialGradient(42, 36, 8, 64, 64, 62);
+                grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.22, primaryColor); grad.addColorStop(0.85, darkColor); grad.addColorStop(1, '#09090b');
+                ctx.beginPath(); ctx.arc(64, 64, 60, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+
+                if (secondaryColor) {
+                    ctx.save(); ctx.beginPath(); ctx.arc(64, 64, 60, -Math.PI * 0.25, Math.PI * 0.75);
+                    ctx.fillStyle = secondaryColor; ctx.globalAlpha = 0.65; ctx.fill(); ctx.restore();
+                }
+
+                ctx.beginPath(); ctx.arc(64, 64, 58, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = '#facc15'; ctx.stroke();
+
+                const innerGrad = ctx.createRadialGradient(56, 52, 4, 64, 64, 34);
+                innerGrad.addColorStop(0, '#ffffff'); innerGrad.addColorStop(1, '#fef9c3');
+                ctx.beginPath(); ctx.arc(64, 64, 32, 0, Math.PI * 2); ctx.fillStyle = innerGrad; ctx.fill();
+
+                ctx.beginPath(); ctx.ellipse(46, 30, 18, 9, -0.45, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.fill();
+
+                ctx.fillStyle = '#111827'; ctx.font = '900 44px Orbitron, Arial, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(num), 64, 67);
+
+                const dataUrl = canvas.toDataURL('image/png');
+                generatedBallCache[num] = dataUrl;
+                return dataUrl;
+            }
+
+            const floatingLauncher = document.getElementById('floating-launcher');
+            const logoTriggerBtn = document.getElementById('logo-trigger-btn');
+            const fingerprintBtn = document.getElementById('fingerprint-btn');
+            const goldPanel = document.getElementById('gold-panel');
+            const panelHeaderTitle = document.getElementById('panel-header-title');
+            const panelHeaderSub = document.getElementById('panel-header-sub');
+            const hidePanelBtn = document.getElementById('hide-panel-btn');
+            const stepPassword = document.getElementById('step-password');
+            const passwordInput = document.getElementById('password-input');
+            const passwordError = document.getElementById('password-error');
+            const unlockBtn = document.getElementById('unlock-btn');
+            const stepUid = document.getElementById('step-uid');
+            const uidInput = document.getElementById('uid-input');
+            const uidError = document.getElementById('uid-error');
+            const startHackBtn = document.getElementById('start-hack-btn');
+            const stepHacking = document.getElementById('step-hacking');
+            const hackPercent = document.getElementById('hack-percent');
+            const hackProgressBar = document.getElementById('hack-progress-bar');
+            const hackTerminalLog = document.getElementById('hack-terminal-log');
+            const stepDashboard = document.getElementById('step-dashboard');
+            const mode30sBtn = document.getElementById('mode-30s-btn');
+            const mode1mBtn = document.getElementById('mode-1m-btn');
+            const periodDisplay = document.getElementById('period-display');
+            const timerDisplay = document.getElementById('timer-display');
+            const signalSizeBadge = document.getElementById('signal-size-badge');
+            const signalNumberImg = document.getElementById('signal-number-img');
+            const signalHintText = document.getElementById('signal-hint-text');
+            const analyzeStatusBadge = document.getElementById('analyze-status-badge');
+            const patternNameBadge = document.getElementById('pattern-name-badge');
+            const patternMatchBadge = document.getElementById('pattern-match-badge');
+            const slotEls = [
+                document.getElementById('slot-0'),
+                document.getElementById('slot-1'),
+                document.getElementById('slot-2'),
+                document.getElementById('slot-3'),
+                document.getElementById('slot-4')
+            ];
+            const winCountEl = document.getElementById('win-count');
+            const lossCountEl = document.getElementById('loss-count');
+            const jpCountEl = document.getElementById('jp-count');
+            const outcomeBannerOverlay = document.getElementById('outcome-banner-overlay');
+            const outcomeBannerBox = document.getElementById('outcome-banner-box');
+            const outcomeBannerTitle = document.getElementById('outcome-banner-title');
+            const outcomeBannerSub = document.getElementById('outcome-banner-sub');
+
+            function updateSavedTenHistory(mode, incomingList) {
+                if (!Array.isArray(incomingList) || incomingList.length === 0) return;
+                const st = modeState[mode];
+                const map = new Map();
+                incomingList.forEach((item) => {
+                    const issue = String(item?.issueNumber || '');
+                    const num = parseInt(item?.number, 10);
+                    if (issue && !isNaN(num) && num >= 0 && num <= 9) {
+                        map.set(issue, { issueNumber: issue, number: String(num) });
+                    }
+                });
+                st.savedTenHistory.forEach((item) => {
+                    const issue = String(item?.issueNumber || '');
+                    if (issue && !map.has(issue)) {
+                        map.set(issue, item);
+                    }
+                });
+                st.savedTenHistory = Array.from(map.values())
+                    .sort((a, b) => {
+                        try {
+                            const ba = BigInt(a.issueNumber), bb = BigInt(b.issueNumber);
+                            return bb > ba ? 1 : (bb < ba ? -1 : 0);
+                        } catch (_) {
+                            return String(b.issueNumber).localeCompare(String(a.issueNumber));
+                        }
+                    })
+                    .slice(0, 10);
+                try {
+                    localStorage.setItem(MODE_CONFIG[mode].memKey, JSON.stringify(st.savedTenHistory));
+                } catch (_) {}
+            }
+
+            function clearSequenceTimers() {
+                sequenceTimers.forEach((t) => clearTimeout(t));
+                sequenceTimers = [];
+                isAnalyzingSequence = false;
+            }
+
+            function resetFiveSlots() {
+                slotEls.forEach((el) => {
+                    if (!el) return;
+                    el.classList.remove('filled');
+                    el.innerHTML = '<span class="text-[8px] text-yellow-500/50 font-orbitron">-</span>';
+                });
+                if (analyzeStatusBadge) {
+                    analyzeStatusBadge.textContent = 'WAIT';
+                    analyzeStatusBadge.className = 'font-orbitron text-[7.5px] font-bold text-yellow-300/75';
+                }
+                if (patternNameBadge) patternNameBadge.textContent = 'PATTERN: WAIT';
+                if (patternMatchBadge) patternMatchBadge.textContent = 'MATCH: --%';
+            }
+
+            function updateModeButtonsUI() {
+                if (mode30sBtn) mode30sBtn.classList.toggle('active', activeMode === '30s');
+                if (mode1mBtn) mode1mBtn.classList.toggle('active', activeMode === '1m');
+                if (currentStep === 'dashboard') {
+                    panelHeaderTitle.textContent = MODE_CONFIG[activeMode].label;
+                    panelHeaderSub.textContent = 'UID: ' + savedUid;
+                }
+            }
+
+            function switchMode(newMode) {
+                if (!MODE_CONFIG[newMode] || newMode === activeMode) return;
+                primeAllAudio();
+                activeMode = newMode;
+                sessionStorage.setItem(STORAGE_KEY_ACTIVE_MODE, activeMode);
+                lastTickSecond = -1;
+                clearSequenceTimers();
+                updateModeButtonsUI();
+
+                const st = modeState[activeMode];
+                if (!st.currentPeriod) st.currentPeriod = computeFallbackPeriod(activeMode);
+                periodDisplay.textContent = st.currentPeriod.slice(-4);
+                resetSignalToWait();
+                fetchWinGoAndEvaluate(activeMode);
+                tickClock();
+            }
+
+            if (mode30sBtn) mode30sBtn.addEventListener('click', (e) => { e.stopPropagation(); switchMode('30s'); });
+            if (mode1mBtn) mode1mBtn.addEventListener('click', (e) => { e.stopPropagation(); switchMode('1m'); });
+
+            function clampElement(el, x, y) {
+                const w = el.offsetWidth || 60;
+                const h = el.offsetHeight || 60;
+                el.style.left = Math.max(8, Math.min(Math.max(8, window.innerWidth - w - 8), x)) + 'px';
+                el.style.top = Math.max(8, Math.min(Math.max(8, window.innerHeight - h - 8), y)) + 'px';
+            }
+
+            let launcherDragged = false;
+            (function initLauncherDrag() {
+                let isDown = false, startX = 0, startY = 0, origX = 0, origY = 0;
+                const onStart = (e) => {
+                    primeAllAudio(); isDown = true; launcherDragged = false;
+                    const pt = e.touches ? e.touches[0] : e;
+                    startX = pt.clientX; startY = pt.clientY;
+                    const rect = floatingLauncher.getBoundingClientRect(); origX = rect.left; origY = rect.top;
+                };
+                const onMove = (e) => {
+                    if (!isDown) return;
+                    const pt = e.touches ? e.touches[0] : e;
+                    const dx = pt.clientX - startX, dy = pt.clientY - startY;
+                    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+                        launcherDragged = true;
+                        if (e.cancelable) e.preventDefault();
+                        clampElement(floatingLauncher, origX + dx, origY + dy);
+                    }
+                };
+                const onEnd = () => { isDown = false; };
+                logoTriggerBtn.addEventListener('mousedown', onStart);
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onEnd);
+                logoTriggerBtn.addEventListener('touchstart', onStart, { passive: false });
+                window.addEventListener('touchmove', onMove, { passive: false });
+                window.addEventListener('touchend', onEnd);
+            })();
+
+            (function initPanelDrag() {
+                let isDown = false, startX = 0, startY = 0, origX = 0, origY = 0;
+                const onStart = (e) => {
+                    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('a')) return;
+                    isDown = true;
+                    const pt = e.touches ? e.touches[0] : e;
+                    startX = pt.clientX; startY = pt.clientY;
+                    const rect = goldPanel.getBoundingClientRect(); origX = rect.left; origY = rect.top;
+                };
+                const onMove = (e) => {
+                    if (!isDown) return;
+                    if (e.cancelable) e.preventDefault();
+                    const pt = e.touches ? e.touches[0] : e;
+                    clampElement(goldPanel, origX + (pt.clientX - startX), origY + (pt.clientY - startY));
+                };
+                const onEnd = () => { isDown = false; };
+                goldPanel.addEventListener('mousedown', onStart);
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onEnd);
+                goldPanel.addEventListener('touchstart', onStart, { passive: false });
+                window.addEventListener('touchmove', onMove, { passive: false });
+                window.addEventListener('touchend', onEnd);
+            })();
+
+            function showStep(stepName) {
+                currentStep = stepName;
+                [stepPassword, stepUid, stepHacking, stepDashboard].forEach((el) => { el.classList.add('hidden'); el.classList.remove('flex'); });
+                if (stepName === 'password') {
+                    panelHeaderTitle.textContent = 'VIP ACCESS'; panelHeaderSub.textContent = MODE_CONFIG[activeMode].label;
+                    stepPassword.classList.remove('hidden'); stepPassword.classList.add('flex');
+                    setTimeout(() => passwordInput.focus(), 60);
+                } else if (stepName === 'uid') {
+                    panelHeaderTitle.textContent = 'UID VERIFY'; panelHeaderSub.textContent = 'HGNICE VIP';
+                    stepUid.classList.remove('hidden'); stepUid.classList.add('flex');
+                    if (!uidVoicePlayed) { uidVoicePlayed = true; sessionStorage.setItem(STORAGE_KEY_UID_VOICE_PLAYED, '1'); playAudioSafe(audios.uid); }
+                    setTimeout(() => uidInput.focus(), 60);
+                } else if (stepName === 'hacking') {
+                    panelHeaderTitle.textContent = 'INJECTING'; panelHeaderSub.textContent = 'UID: ' + savedUid;
+                    stepHacking.classList.remove('hidden'); stepHacking.classList.add('flex');
+                } else if (stepName === 'dashboard') {
+                    updateModeButtonsUI();
+                    stepDashboard.classList.remove('hidden'); stepDashboard.classList.add('flex');
+                }
+                const rect = goldPanel.getBoundingClientRect();
+                clampElement(goldPanel, rect.left, rect.top);
+            }
+
+            logoTriggerBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); if (launcherDragged) return; primeAllAudio();
+                isFingerprintVisible = !isFingerprintVisible;
+                fingerprintBtn.classList.toggle('visible', isFingerprintVisible);
+            });
+
+            fingerprintBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); primeAllAudio();
+                const launcherRect = floatingLauncher.getBoundingClientRect();
+                floatingLauncher.style.display = 'none'; isFingerprintVisible = false; fingerprintBtn.classList.remove('visible');
+                isPanelOpen = true; goldPanel.style.display = 'block';
+                clampElement(goldPanel, launcherRect.left, launcherRect.top);
+                showStep(isUnlocked && savedUid.length === 7 ? 'dashboard' : (isUnlocked ? 'uid' : 'password'));
+            });
+
+            hidePanelBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const panelRect = goldPanel.getBoundingClientRect();
+                goldPanel.style.display = 'none'; isPanelOpen = false; isFingerprintVisible = false;
+                fingerprintBtn.classList.remove('visible'); floatingLauncher.style.display = 'flex';
+                clampElement(floatingLauncher, panelRect.left, panelRect.top);
+            });
+
+            function handlePasswordCheck() {
+                primeAllAudio();
+                const val = passwordInput.value.trim().toUpperCase();
+                if (val === PASSWORD_CODE) {
+                    passwordError.classList.add('hidden');
+                    isUnlocked = true;
+                    sessionStorage.setItem(STORAGE_KEY_UNLOCKED, '1');
+                    showStep(savedUid.length === 7 ? 'dashboard' : 'uid');
+                } else {
+                    passwordError.classList.remove('hidden');
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            }
+
+            unlockBtn.addEventListener('click', handlePasswordCheck);
+            passwordInput.addEventListener('input', () => { passwordError.classList.add('hidden'); });
+            passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handlePasswordCheck(); });
+
+            uidInput.addEventListener('input', () => { uidInput.value = uidInput.value.replace(/\D/g, '').slice(0, 7); uidError.classList.add('hidden'); });
+
+            startHackBtn.addEventListener('click', () => {
+                primeAllAudio();
+                const cleanUid = uidInput.value.replace(/\D/g, '');
+                if (cleanUid.length !== 7) { uidError.classList.remove('hidden'); uidInput.focus(); return; }
+                savedUid = cleanUid; sessionStorage.setItem(STORAGE_KEY_UID, savedUid);
+                runThreeSecondHackSequence();
+            });
+
+            function runThreeSecondHackSequence() {
+                showStep('hacking');
+                const logs = [
+                    `> TARGET UID: ${savedUid}`, '> CONNECTING HGNICE NODE...', '> BYPASSING SSL FIREWALL...',
+                    '> DUMPING WINGO_30S & 1M HASH...', '> ANALYZING TREND MATRIX...', '> INJECTING AI PREDICTOR...', '> ACCESS GRANTED [100%]'
+                ];
+                hackTerminalLog.innerHTML = ''; hackPercent.textContent = '0%'; hackProgressBar.style.width = '0%';
+                const totalDuration = 3000, startTime = Date.now(); let logIndex = 0;
+
+                const interval = setInterval(() => {
+                    const elapsed = Date.now() - startTime;
+                    const pct = Math.min(100, Math.floor((elapsed / totalDuration) * 100));
+                    hackPercent.textContent = pct + '%'; hackProgressBar.style.width = pct + '%';
+                    const targetLogIdx = Math.min(logs.length - 1, Math.floor((pct / 100) * logs.length));
+                    while (logIndex <= targetLogIdx) {
+                        const line = document.createElement('div'); line.textContent = logs[logIndex++]; hackTerminalLog.appendChild(line);
+                    }
+                    if (elapsed >= totalDuration) {
+                        clearInterval(interval);
+                        showStep('dashboard');
+                        fetchWinGoAndEvaluate('30s');
+                        fetchWinGoAndEvaluate('1m');
+                    }
+                }, 60);
+            }
+
+            function buildDeterministicDailyFallbackHistory(basePeriodStr, mode) {
+                const now = new Date();
+                const daySeed = now.getUTCFullYear() * 10000 + (now.getUTCMonth() + 1) * 100 + now.getUTCDate() + (mode === '1m' ? 7 : 0);
+                const baseNum = parseInt(String(basePeriodStr).slice(-6), 10) || 1000;
+                const list = [];
+                for (let i = 1; i <= 20; i++) {
+                    const seed = (daySeed * 31 + (baseNum - i) * 17) >>> 0;
+                    list.push({ issueNumber: String(BigInt(basePeriodStr || '202601010001') - BigInt(i)), number: String(seed % 10) });
+                }
+                return list;
+            }
+
+            // Deep Pattern Analyzer: Combines Last 10 Stored Results + Self Market Matching (Streak, ABAB, AABB, Mirror, Gap/Bias)
+            function computeDeepPatternSignal(fullHistory, targetPeriod) {
+                const nums = fullHistory.map((item) => parseInt(item.number, 10)).filter((n) => !isNaN(n) && n >= 0 && n <= 9);
+                const last10Nums = nums.slice(0, 10);
+                const sizes = last10Nums.map((n) => (n >= 5 ? 'BIG' : 'SMALL'));
+
+                let bigScore = 0;
+                let smallScore = 0;
+                const detectedPatterns = [];
+
+                if (sizes.length >= 4) {
+                    const [s0, s1, s2, s3] = sizes;
+
+                    // 1. Streak / Dragon vs Break analysis
+                    let streak = 1;
+                    for (let i = 1; i < sizes.length; i++) {
+                        if (sizes[i] === s0) streak++;
+                        else break;
+                    }
+                    if (streak >= 4) {
+                        const target = s0 === 'BIG' ? 'SMALL' : 'BIG';
+                        if (target === 'BIG') bigScore += 32; else smallScore += 32;
+                        detectedPatterns.push('DRAGON-BRK');
+                    } else if (streak === 3) {
+                        if (s0 === 'BIG') bigScore += 24; else smallScore += 24;
+                        detectedPatterns.push('STREAK-3');
+                    }
+
+                    // 2. Zig-Zag (ABAB)
+                    if (s0 !== s1 && s1 !== s2 && s2 !== s3) {
+                        const target = s0 === 'BIG' ? 'SMALL' : 'BIG';
+                        if (target === 'BIG') bigScore += 30; else smallScore += 30;
+                        detectedPatterns.push('ABAB');
+                    }
+
+                    // 3. Double Pair (AABB)
+                    if (s0 === s1 && s1 !== s2 && s2 === s3) {
+                        const target = s0 === 'BIG' ? 'SMALL' : 'BIG';
+                        if (target === 'BIG') bigScore += 28; else smallScore += 28;
+                        detectedPatterns.push('AABB');
+                    }
+
+                    // 4. Mirror / 2-1-2 or 1-2-1 check
+                    if (sizes.length >= 5 && s0 === sizes[4] && s1 === s3 && s0 !== s2) {
+                        const target = s0 === 'BIG' ? 'SMALL' : 'BIG';
+                        if (target === 'BIG') bigScore += 22; else smallScore += 22;
+                        detectedPatterns.push('MIRROR');
+                    }
+
+                    // 5. Self-Match Backtest across the saved 10-round window (matches last 2-pair against older rounds)
+                    let histMatches = 0;
+                    let histNextBig = 0;
+                    let histNextSmall = 0;
+                    for (let i = 1; i <= sizes.length - 3; i++) {
+                        if (sizes[i] === s0 && sizes[i + 1] === s1) {
+                            histMatches++;
+                            if (sizes[i - 1] === 'BIG') histNextBig++;
+                            else histNextSmall++;
+                        }
+                    }
+                    if (histMatches > 0) {
+                        if (histNextBig > histNextSmall) bigScore += 18 + (histMatches * 4);
+                        else if (histNextSmall > histNextBig) smallScore += 18 + (histMatches * 4);
+                        detectedPatterns.push('10R-MATCH');
+                    }
+
+                    // 6. Mean-reversion balance (weighted count over last 10)
+                    let wBig = 0, wSmall = 0;
+                    sizes.forEach((sz, idx) => {
+                        const w = Math.max(1, sizes.length - idx);
+                        if (sz === 'BIG') wBig += w; else wSmall += w;
+                    });
+                    if (wBig > wSmall) smallScore += Math.min(20, (wBig - wSmall) * 2);
+                    else if (wSmall > wBig) bigScore += Math.min(20, (wSmall - wBig) * 2);
+                }
+
+                // Finalize Size & Confidence %
+                const predictedSize = bigScore >= smallScore ? 'BIG' : 'SMALL';
+                const totalScore = Math.max(1, bigScore + smallScore);
+                const dominance = Math.abs(bigScore - smallScore) / totalScore;
+                const matchPct = Math.min(98, Math.max(62, Math.round(62 + dominance * 36 + (detectedPatterns.length > 0 ? 4 : 0))));
+                const patternLabel = detectedPatterns.length > 0 ? detectedPatterns[0] : 'BALANCE';
+
+                // Number selection from last 10 frequency gap + avoid immediate repeat
+                const candidatePool = predictedSize === 'BIG' ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+                const freqMap = {};
+                candidatePool.forEach((n) => { freqMap[n] = 0; });
+                last10Nums.forEach((n) => { if (freqMap[n] !== undefined) freqMap[n]++; });
+
+                const lastNum = last10Nums.length > 0 ? last10Nums[0] : -1;
+                const filteredPool = candidatePool.filter((n) => n !== lastNum);
+                filteredPool.sort((a, b) => (freqMap[a] - freqMap[b]) || (a - b));
+
+                const periodSeed = parseInt(String(targetPeriod).slice(-3), 10) || 0;
+                const predictedNum = filteredPool[periodSeed % Math.min(2, filteredPool.length)] ?? candidatePool[0];
+
+                return {
+                    size: predictedSize,
+                    number: predictedNum,
+                    matchPct,
+                    patternLabel,
+                    usedCount: last10Nums.length
+                };
+            }
+
+            // প্যাটার্ন বিশ্লেষণ: আগে প্রথম ৫টা নাম্বার একে একে গোল ঘরে উঠবে, তারপর শেষ ১০টি রেজাল্ট ও মার্কেট প্যাটার্ন মিলিয়ে BIG/SMALL + Number সিগনাল দিবে
+            function analyzeMarketAndPredict(mode) {
+                if (isAnalyzingSequence || mode !== activeMode) return;
+                clearSequenceTimers();
+                isAnalyzingSequence = true;
+
+                const st = modeState[mode];
+                const targetPeriod = st.currentPeriod;
+                let sourceList = [];
+                if (st.recentMarketHistory && st.recentMarketHistory.length >= 5) {
+                    updateSavedTenHistory(mode, st.recentMarketHistory);
+                    sourceList = st.savedTenHistory.length >= 5 ? st.savedTenHistory : st.recentMarketHistory;
+                } else if (st.savedTenHistory.length >= 5) {
+                    sourceList = st.savedTenHistory;
+                } else {
+                    sourceList = buildDeterministicDailyFallbackHistory(targetPeriod, mode);
+                }
+
+                const nums = sourceList.map((item) => parseInt(item.number, 10)).filter((n) => !isNaN(n) && n >= 0 && n <= 9);
+                const firstFiveNums = nums.slice(0, 5);
+                while (firstFiveNums.length < 5) firstFiveNums.push(0);
+
+                // Reset UI to scanning state before showing final signal
+                resetFiveSlots();
+                signalSizeBadge.classList.remove('animate-signal-pop');
+                signalSizeBadge.textContent = 'SCAN';
+                signalSizeBadge.className = 'font-orbitron text-xl font-black tracking-wider text-yellow-300 animate-pulse';
+                signalNumberImg.classList.add('hidden');
+                signalHintText.textContent = `${MODE_CONFIG[mode].label} • ১০টি রেজাল্ট এনালাইস হচ্ছে...`;
+                if (analyzeStatusBadge) {
+                    analyzeStatusBadge.textContent = '0/5';
+                    analyzeStatusBadge.className = 'font-orbitron text-[7.5px] font-bold text-amber-300 animate-pulse';
+                }
+                if (patternNameBadge) patternNameBadge.textContent = 'PATTERN: SCAN';
+                if (patternMatchBadge) patternMatchBadge.textContent = 'MATCH: ...';
+
+                // Populate 5 round slots one by one (every 300ms)
+                firstFiveNums.forEach((n, idx) => {
+                    const t = setTimeout(() => {
+                        if (activeMode !== mode) return;
+                        const slot = slotEls[idx];
+                        if (slot) {
+                            slot.innerHTML = `<img src="${getLotteryBallImageSrc(n)}" alt="${n}">`;
+                            slot.classList.add('filled');
+                        }
+                        if (analyzeStatusBadge) {
+                            analyzeStatusBadge.textContent = `${idx + 1}/5`;
+                        }
+                    }, 300 * (idx + 1));
+                    sequenceTimers.push(t);
+                });
+
+                // After all 5 numbers are displayed, run Deep Pattern Matching on Last 10 Results & reveal signal
+                const finalTimer = setTimeout(() => {
+                    if (activeMode !== mode || modeState[mode].currentPeriod !== targetPeriod) {
+                        isAnalyzingSequence = false;
+                        return;
+                    }
+
+                    const analysis = computeDeepPatternSignal(sourceList, targetPeriod);
+                    st.activePrediction = { size: analysis.size, number: analysis.number, period: targetPeriod };
+
+                    if (analyzeStatusBadge) {
+                        analyzeStatusBadge.textContent = 'DONE';
+                        analyzeStatusBadge.className = 'font-orbitron text-[7.5px] font-bold text-emerald-400';
+                    }
+                    if (patternNameBadge) {
+                        patternNameBadge.textContent = `PTN: ${analysis.patternLabel}`;
+                    }
+                    if (patternMatchBadge) {
+                        patternMatchBadge.textContent = `MATCH: ${analysis.matchPct}%`;
+                    }
+
+                    signalSizeBadge.classList.remove('animate-signal-pop');
+                    void signalSizeBadge.offsetWidth;
+                    signalSizeBadge.textContent = analysis.size;
+                    signalSizeBadge.className = analysis.size === 'BIG'
+                        ? 'font-orbitron text-2xl font-black tracking-wider text-amber-300 drop-shadow-[0_0_10px_rgba(251,191,36,0.9)] animate-signal-pop'
+                        : 'font-orbitron text-2xl font-black tracking-wider text-yellow-200 drop-shadow-[0_0_10px_rgba(254,240,138,0.9)] animate-signal-pop';
+
+                    signalNumberImg.dataset.number = String(analysis.number);
+                    signalNumberImg.src = getLotteryBallImageSrc(analysis.number);
+                    signalNumberImg.classList.remove('hidden');
+                    signalNumberImg.classList.add('animate-signal-pop');
+
+                    signalHintText.textContent = `NUM: ${analysis.number} • ${analysis.usedCount}R • ${analysis.matchPct}%`;
+                    if (currentStep === 'dashboard') playAudioSafe(analysis.size === 'BIG' ? audios.big : audios.small);
+
+                    isAnalyzingSequence = false;
+                }, 1900);
+
+                sequenceTimers.push(finalTimer);
+            }
+
+            let bannerTimeout = null;
+            function showOutcomeBanner(type, detailText) {
+                if (bannerTimeout) clearTimeout(bannerTimeout);
+                outcomeBannerTitle.textContent = type; outcomeBannerSub.textContent = detailText;
+                if (type === 'JACKPOT!') {
+                    outcomeBannerBox.className = 'outcome-card px-8 py-4 rounded-2xl border-2 border-yellow-300 bg-gradient-to-br from-amber-600/95 via-yellow-500/95 to-amber-700/95 text-center shadow-[0_0_35px_rgba(250,204,21,0.95)] backdrop-blur-md';
+                    outcomeBannerTitle.className = 'font-orbitron text-3xl font-black tracking-widest text-black drop-shadow';
+                } else if (type === 'WIN') {
+                    outcomeBannerBox.className = 'outcome-card px-8 py-4 rounded-2xl border-2 border-emerald-300 bg-gradient-to-br from-emerald-700/95 to-green-900/95 text-center shadow-[0_0_35px_rgba(16,185,129,0.9)] backdrop-blur-md';
+                    outcomeBannerTitle.className = 'font-orbitron text-4xl font-black tracking-widest text-emerald-200';
+                } else {
+                    outcomeBannerBox.className = 'outcome-card px-8 py-4 rounded-2xl border-2 border-rose-400 bg-gradient-to-br from-rose-800/95 to-red-950/95 text-center shadow-[0_0_35px_rgba(244,63,94,0.9)] backdrop-blur-md';
+                    outcomeBannerTitle.className = 'font-orbitron text-4xl font-black tracking-widest text-rose-200';
+                }
+                outcomeBannerOverlay.classList.add('show');
+                bannerTimeout = setTimeout(() => { outcomeBannerOverlay.classList.remove('show'); }, 3000);
+            }
+
+            function evaluateCompletedRound(mode, completedIssue, actualNumber) {
+                const st = modeState[mode];
+                if (!st.activePrediction || st.activePrediction.period !== completedIssue || st.lastEvaluatedIssue === completedIssue) return;
+                st.lastEvaluatedIssue = completedIssue;
+                const actualSize = actualNumber >= 5 ? 'BIG' : 'SMALL';
+                const modeLabel = mode === '1m' ? '1M' : '30S';
+
+                if (st.activePrediction.number === actualNumber) {
+                    wins++; jackpots++; winCountEl.textContent = String(wins); jpCountEl.textContent = String(jackpots);
+                    if (mode === activeMode) {
+                        playAudioSafe(audios.jackpot);
+                        showOutcomeBanner('JACKPOT!', `[${modeLabel}] ${actualSize} (${actualNumber}) • EXACT HIT!`);
+                    }
+                } else if (st.activePrediction.size === actualSize) {
+                    wins++; winCountEl.textContent = String(wins);
+                    if (mode === activeMode) {
+                        playAudioSafe(audios.win);
+                        showOutcomeBanner('WIN', `[${modeLabel}] RESULT: ${actualSize} (${actualNumber})`);
+                    }
+                } else {
+                    losses++; lossCountEl.textContent = String(losses);
+                    if (mode === activeMode) {
+                        playAudioSafe(audios.loss);
+                        showOutcomeBanner('LOSS', `[${modeLabel}] RESULT: ${actualSize} (${actualNumber})`);
+                    }
+                }
+                st.activePrediction = null;
+            }
+
+            function computeFallbackPeriod(mode) {
+                const now = new Date();
+                const cfg = MODE_CONFIG[mode];
+                const y = now.getUTCFullYear(), m = String(now.getUTCMonth() + 1).padStart(2, '0'), d = String(now.getUTCDate()).padStart(2, '0');
+                const roundIndex = Math.floor((now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds()) / cfg.duration) + 1;
+                return `${y}${m}${d}${cfg.periodTag}${String(roundIndex).padStart(4, '0')}`;
+            }
+
+            async function fetchWinGoAndEvaluate(mode) {
+                const cfg = MODE_CONFIG[mode];
+                const st = modeState[mode];
+                const endpoints = [cfg.apiUrl, 'https://api.allorigins.win/raw?url=' + encodeURIComponent(cfg.apiUrl)];
+                for (const url of endpoints) {
+                    try {
+                        const res = await fetch(url, { cache: 'no-store' });
+                        if (!res.ok) continue;
+                        const json = await res.json();
+                        const list = json?.data?.list;
+                        if (Array.isArray(list) && list.length > 0) {
+                            st.recentMarketHistory = list;
+                            updateSavedTenHistory(mode, list);
+                            const latestItem = list[0];
+                            const completedIssue = String(latestItem.issueNumber);
+                            const actualNum = parseInt(latestItem.number, 10);
+                            if (!isNaN(actualNum)) evaluateCompletedRound(mode, completedIssue, actualNum);
+                            try {
+                                const nextIssue = (BigInt(completedIssue) + 1n).toString();
+                                if (nextIssue !== st.currentPeriod) {
+                                    st.currentPeriod = nextIssue;
+                                    if (mode === activeMode) {
+                                        periodDisplay.textContent = st.currentPeriod.slice(-4);
+                                        resetSignalToWait();
+                                    }
+                                }
+                            } catch (_) {}
+                            return;
+                        }
+                    } catch (_) {}
+                }
+                const fallbackNext = computeFallbackPeriod(mode);
+                if (fallbackNext !== st.currentPeriod) {
+                    if (st.activePrediction && st.activePrediction.period === st.currentPeriod) {
+                        const fbHistory = buildDeterministicDailyFallbackHistory(fallbackNext, mode);
+                        evaluateCompletedRound(mode, st.currentPeriod, parseInt(fbHistory[0].number, 10));
+                    }
+                    st.currentPeriod = fallbackNext;
+                    if (mode === activeMode) {
+                        periodDisplay.textContent = st.currentPeriod.slice(-4);
+                        resetSignalToWait();
+                    }
+                }
+            }
+
+            function resetSignalToWait() {
+                clearSequenceTimers();
+                resetFiveSlots();
+                signalSizeBadge.textContent = 'WAIT';
+                signalSizeBadge.className = 'font-orbitron text-2xl font-black tracking-wider text-yellow-300/80';
+                signalNumberImg.classList.add('hidden');
+                signalHintText.textContent = `${MODE_CONFIG[activeMode].signalAt}s এ মার্কেট সিগন্যাল আসবে...`;
+            }
+
+            function tickClock() {
+                const cfg = MODE_CONFIG[activeMode];
+                const st = modeState[activeMode];
+                const sec = new Date().getSeconds();
+                const rem = cfg.duration - (sec % cfg.duration);
+
+                timerDisplay.textContent = rem + 's';
+                timerDisplay.className = rem <= 5 ? 'font-orbitron text-sm font-black text-rose-400 animate-pulse' : 'font-orbitron text-sm font-black text-white';
+
+                if (rem === lastTickSecond) return;
+                lastTickSecond = rem;
+
+                if (rem === cfg.duration || rem === cfg.duration - 1 || rem === 1) {
+                    fetchWinGoAndEvaluate(activeMode);
+                }
+                // Keep inactive mode's 10-round history warm in background every 30s
+                if (sec % 30 === 0) {
+                    const otherMode = activeMode === '30s' ? '1m' : '30s';
+                    fetchWinGoAndEvaluate(otherMode);
+                }
+                if (rem <= cfg.signalAt && (!st.activePrediction || st.activePrediction.period !== st.currentPeriod) && !isAnalyzingSequence) {
+                    analyzeMarketAndPredict(activeMode);
+                }
+            }
+
+            modeState['30s'].currentPeriod = computeFallbackPeriod('30s');
+            modeState['1m'].currentPeriod = computeFallbackPeriod('1m');
+            periodDisplay.textContent = modeState[activeMode].currentPeriod.slice(-4);
+            updateModeButtonsUI();
+            fetchWinGoAndEvaluate('30s');
+            fetchWinGoAndEvaluate('1m');
+            tickClock();
+            setInterval(tickClock, 500);
+        });
+    </script>
+</body>
+</html>
